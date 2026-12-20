@@ -1,6 +1,6 @@
 {
   "name": "gogoga-code-formatter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Offline code formatting engines for gogoga Code Block. Enable both plugins to format fenced code blocks.",
   "private": true,
   "type": "module",

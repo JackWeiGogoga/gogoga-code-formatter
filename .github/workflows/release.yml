@@ -40,11 +40,16 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - name: Verify release assets
+        shell: bash
         run: |
+          # The shallow checkout can point the local tag ref at the commit.
+          git fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          release_tag=$(git rev-parse --verify 'FETCH_HEAD^{tag}')
+          test "$(git rev-parse "$release_tag^{commit}")" = "$(git rev-parse HEAD)"
           cmp manifest.json dist/manifest.json
           sha256sum dist/main.js dist/manifest.json > "$RUNNER_TEMP/release-sha256.txt"
           cat "$RUNNER_TEMP/release-sha256.txt"
-          expected=$(git for-each-ref --format='%(contents)' "refs/tags/$GITHUB_REF_NAME" |
+          expected=$(git cat-file tag "$release_tag" |
             awk '/^[0-9a-f]+  / && length($1) == 64')
           diff -u <(printf '%s\n' "$expected") "$RUNNER_TEMP/release-sha256.txt"
       - name: Attest build provenance
